@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIGAP BENCANA: Ekspedisi Relawan Nusantara</title>
+  <style>
+    /* Reset dan Variabel Tema Lavender & Tosca */
+    :root {
+      --lav-dark: #5e35b1;
+      --lav-main: #7e57c2;
+      --lav-mid: #b39ddb;
+      --lav-light: #ede7f6;
+      --lav-soft: #f6f3fc;
+      --tosca-dark: #00695c;
+      --tosca-main: #00897b;
+      --tosca-mid: #4db6ac;
+      --tosca-light: #e0f2f1;
+      --tosca-soft: #f0faf9;
+      --text-dark: #1E1B2E;
+      --text-muted: #4B4663;
+      --danger: #DC2626;
+      --danger-bg: #FEE2E2;
+      --success: #059669;
+      --success-bg: #D1FAE5;
+      --warning: #D97706;
+      --warning-bg: #FEF3C7;
+      --white: #FFFFFF;
+      --shadow: 0 10px 25px -5px rgba(126, 87, 194, 0.16), 0 8px 10px -6px rgba(0, 137, 123, 0.12);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, var(--lav-light) 0%, #F4FBF9 50%, var(--tosca-light) 100%);
+      color: var(--text-dark);
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Canvas Konfeti */
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* Header & Biodata Pembuat Game (Sudut Kiri Atas) */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 20px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 3px solid var(--lav-main);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(91, 70, 144, 0.08);
+      gap: 12px;
+    }
+
+    .tutor-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, var(--lav-soft), var(--tosca-soft));
+      border: 2px solid var(--lav-main);
+      border-radius: 14px;
+      padding: 6px 14px;
+    }
+
+    .tutor-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--lav-dark), var(--tosca-main));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 800;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .tutor-info {
+      font-size: 12px;
+      line-height: 1.3;
+    }
+
+    .tutor-info .label {
+      color: var(--tosca-dark);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      font-size: 10px;
+    }
+
+    .tutor-info .name {
+      font-weight: 800;
+      color: var(--lav-dark);
+      font-size: 13px;
+    }
+
+    .tutor-info .school {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .icon-btn {
+      background: var(--white);
+      border: 2px solid var(--lav-main);
+      color: var(--lav-dark);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--lav-light);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn.danger {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .icon-btn.danger:hover {
+      background: var(--danger-bg);
+    }
+
+    /* Container Utama */
+    .container {
+      max-width: 980px;
+      margin: 24px auto;
+      padding: 0 16px 40px;
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 26px;
+      box-shadow: var(--shadow);
+      border: 2px solid rgba(139, 115, 230, 0.2);
+      margin-bottom: 20px;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero Pembuka */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    @media (max-width: 768px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+      .top-bar {
+        justify-content: center;
+      }
+    }
+
+    .badge-pill {
+      display: inline-block;
+      background: var(--tosca-light);
+      color: var(--tosca-dark);
+      font-weight: 800;
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 99px;
+      margin-bottom: 10px;
+      border: 1px solid var(--tosca-main);
+    }
+
+    h1 {
+      font-size: clamp(26px, 4vw, 38px);
+      color: var(--lav-dark);
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+
+    h1 span {
+      color: var(--tosca-dark);
+    }
+
+    .lead-text {
+      color: var(--text-muted);
+      font-size: 15px;
+      margin-bottom: 18px;
+    }
+
+    .info-boxes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .info-box {
+      background: var(--lav-soft);
+      border-left: 5px solid var(--lav-main);
+      padding: 14px 16px;
+      border-radius: 12px;
+    }
+
+    .info-box.tosca {
+      background: var(--tosca-soft);
+      border-left-color: var(--tosca-main);
+    }
+
+    .info-box h3 {
+      font-size: 15px;
+      color: var(--lav-dark);
+      margin-bottom: 6px;
+    }
+
+    .info-box.tosca h3 {
+      color: var(--tosca-dark);
+    }
+
+    .info-box ul, .info-box p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      padding-left: 18px;
+    }
+
+    .info-box p {
+      padding-left: 0;
+    }
+
+    /* Setup Pemain Multiplayer */
+    .player-setup-box {
+      background: linear-gradient(135deg, #FBF9FF, #F2FFFC);
+      border: 2px dashed var(--lav-main);
+      border-radius: 16px;
+      padding: 18px;
+      margin-top: 20px;
+    }
+
+    .mode-selector {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 12px 0 16px;
+    }
+
+    .mode-btn {
+      flex: 1;
+      min-width: 140px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 2px solid var(--lav-main);
+      background: var(--white);
+      color: var(--lav-dark);
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .mode-btn.selected {
+      background: linear-gradient(135deg, var(--lav-dark), var(--lav-main));
+      color: var(--white);
+      border-color: var(--lav-dark);
+      box-shadow: 0 4px 10px rgba(91, 70, 144, 0.25);
+    }
+
+    .players-inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .input-group label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--lav-dark);
+    }
+
+    .input-group input {
+      padding: 10px 14px;
+      border: 2px solid #D8D0F5;
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-group input:focus {
+      border-color: var(--tosca-main);
+    }
+
+    /* Tombol Besar Utama */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 26px;
+      font-size: 16px;
+      font-weight: 800;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--lav-dark), var(--lav-main));
+      color: var(--white);
+      box-shadow: 0 6px 16px rgba(91, 70, 144, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(91, 70, 144, 0.4);
+    }
+
+    .btn-tosca {
+      background: linear-gradient(135deg, var(--tosca-dark), var(--tosca-main));
+      color: var(--white);
+      box-shadow: 0 6px 16px rgba(13, 110, 100, 0.25);
+    }
+
+    .btn-tosca:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      background: var(--white);
+      color: var(--lav-dark);
+      border: 2px solid var(--lav-main);
+    }
+
+    .btn-outline:hover {
+      background: var(--lav-light);
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    /* Papan Peringkat Mini (Real-time) */
+    .leaderboard-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+      background: var(--white);
+      padding: 12px;
+      border-radius: 14px;
+      border: 2px solid var(--tosca-light);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+    }
+
+    .lb-chip {
+      flex: 1;
+      min-width: 130px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--lav-soft);
+      border: 2px solid transparent;
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+
+    .lb-chip.active-turn {
+      background: var(--tosca-light);
+      border-color: var(--tosca-dark);
+      transform: scale(1.02);
+      box-shadow: 0 4px 10px rgba(20, 184, 166, 0.2);
+    }
+
+    .lb-name {
+      font-weight: 800;
+      color: var(--lav-dark);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lb-score {
+      font-weight: 900;
+      color: var(--tosca-dark);
+      background: var(--white);
+      padding: 2px 8px;
+      border-radius: 99px;
+      border: 1px solid var(--tosca-main);
+    }
+
+    /* Menu Misi */
+    .mission-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .mission-card {
+      background: var(--white);
+      border-radius: 18px;
+      padding: 20px;
+      border: 2px solid #E2DCF8;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mission-card.done {
+      border-color: var(--success);
+      background: #F4FFF9;
+    }
+
+    .mission-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: var(--lav-light);
+      color: var(--lav-dark);
+      margin-bottom: 10px;
+    }
+
+    .mission-card.done .mission-tag {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .mission-card h3 {
+      font-size: 18px;
+      color: var(--lav-dark);
+      margin-bottom: 8px;
+    }
+
+    .mission-card p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    /* Progress Bar */
+    .progress-wrap {
+      margin: 14px 0;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--lav-dark);
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: var(--lav-light);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--lav-main), var(--tosca-main));
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+
+    /* Area Soal & Timer 20 Detik */
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--lav-light);
+    }
+
+    .turn-banner {
+      background: linear-gradient(135deg, var(--lav-dark), var(--tosca-dark));
+      color: var(--white);
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .timer-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--tosca-soft);
+      border: 2px solid var(--tosca-main);
+      padding: 6px 14px;
+      border-radius: 12px;
+      min-width: 155px;
+    }
+
+    .timer-box.urgent {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      animation: pulse 0.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    .timer-num {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--tosca-dark);
+      min-width: 34px;
+      text-align: center;
+    }
+
+    .timer-box.urgent .timer-num {
+      color: var(--danger);
+    }
+
+    .timer-bar-wrap {
+      flex: 1;
+      height: 8px;
+      background: #E2E8F0;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .timer-bar {
+      height: 100%;
+      background: var(--tosca-main);
+      width: 100%;
+      transition: width 1s linear;
+    }
+
+    .timer-box.urgent .timer-bar {
+      background: var(--danger);
+    }
+
+    .question-text {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text-dark);
+      margin-bottom: 18px;
+      line-height: 1.4;
+    }
+
+    /* Pilihan Ganda & Klasifikasi */
+    .options-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 15px 18px;
+      border-radius: 14px;
+      border: 2px solid #DDD6FE;
+      background: var(--lav-soft);
+      color: var(--text-dark);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.2s;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--tosca-main);
+      background: var(--tosca-soft);
+      transform: translateX(4px);
+    }
+
+    .option-btn.correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: #065F46;
+    }
+
+    .option-btn.wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: #991B1B;
+    }
+
+    .opt-letter {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--white);
+      border: 2px solid var(--lav-main);
+      color: var(--lav-dark);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Klasifikasi Dua Tombol Besar */
+    .classify-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 520px) {
+      .classify-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .classify-btn {
+      padding: 22px 16px;
+      border-radius: 16px;
+      border: 3px solid transparent;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+
+    .classify-btn.tepat {
+      background: var(--tosca-light);
+      color: var(--tosca-dark);
+      border-color: var(--tosca-main);
+    }
+
+    .classify-btn.tidak {
+      background: #FFE4E6;
+      color: #9F1239;
+      border-color: #F43F5E;
+    }
+
+    .classify-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+
+    /* Mengurutkan Langkah */
+    .order-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--lav-soft);
+      border: 2px solid #DDD6FE;
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      font-size: 14.5px;
+      font-weight: 600;
+    }
+
+    .order-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--lav-dark);
+      color: var(--white);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .order-controls {
+      display: flex;
+      gap: 6px;
+    }
+
+    .arrow-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--lav-main);
+      background: var(--white);
+      color: var(--lav-dark);
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .arrow-btn:hover:not(:disabled) {
+      background: var(--tosca-light);
+      border-color: var(--tosca-main);
+    }
+
+    /* Kotak Umpan Balik */
+    .feedback-box {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 14px;
+      display: none;
+    }
+
+    .feedback-box.show {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .feedback-box.correct {
+      background: var(--success-bg);
+      border: 2px solid var(--success);
+      color: #064E3B;
+    }
+
+    .feedback-box.wrong {
+      background: var(--danger-bg);
+      border: 2px solid var(--danger);
+      color: #7F1D1D;
+    }
+
+    .feedback-title {
+      font-weight: 900;
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+
+    /* Layar Hasil & Piagam */
+    .podium-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+
+    .podium-card {
+      background: var(--lav-soft);
+      border: 2px solid var(--lav-main);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .podium-card.winner {
+      background: linear-gradient(135deg, #FFFBEB, var(--tosca-light));
+      border: 3px solid var(--warning);
+      transform: scale(1.03);
+    }
+
+    .certificate-area {
+      background: #FFFFFF;
+      border: 8px double var(--lav-dark);
+      border-radius: 16px;
+      padding: 28px;
+      text-align: center;
+      margin: 22px 0;
+      position: relative;
+    }
+
+    .cert-inner {
+      border: 2px solid var(--tosca-main);
+      padding: 22px;
+      border-radius: 10px;
+    }
+
+    .cert-title {
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--lav-dark);
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+
+    .cert-subtitle {
+      color: var(--tosca-dark);
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    .cert-name {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--tosca-dark);
+      border-bottom: 3px solid var(--lav-main);
+      display: inline-block;
+      padding: 4px 28px;
+      margin: 10px 0;
+    }
+
+    .cert-footer {
+      margin-top: 24px;
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Notifikasi Toast */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--lav-dark);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 99px;
+      font-weight: 700;
+      font-size: 14px;
+      z-index: 10000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    #toast.show {
+      opacity: 1;
+    }
+
+    /* Mode Cetak / PDF Piagam */
+    @media print {
+      body {
+        background: white !important;
+      }
+      .top-bar, .no-print, #toast, #confetti-canvas {
+        display: none !important;
+      }
+      .container {
+        margin: 0;
+        padding: 0;
+        max-width: 100%;
+      }
+      .card {
+        box-shadow: none;
+        border: none;
+        padding: 0;
+      }
+      .certificate-area {
+        border: 8px double #5B4690 !important;
+        margin: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<!-- HEADER DENGAN BIODATA TUTOR DI SUDUT KIRI ATAS -->
+<header class="top-bar">
+  <div class="tutor-badge">
+    <div class="tutor-avatar">TS</div>
+    <div class="tutor-info">
+      <div class="label">Pembuat Game • Paket C Geografi</div>
+      <div class="name">Nama Tutor: TRIANGGIT SEWANDA W.H</div>
+      <div class="school">PKBM AL MUSTAWA</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="icon-btn" id="btn-mute" onclick="toggleMute()">🔊 Suara: ON</button>
+    <button class="icon-btn danger" onclick="confirmReset()">🔄 Reset Sesi</button>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- LAYAR 1: PEMBUKA -->
+  <section id="screen-home" class="screen active">
+    <div class="card">
+      <div class="hero-grid">
+        <div>
+          <span class="badge-pill">🌍 Paket C • Mata Pelajaran Geografi • Bencana Alam</span>
+          <h1>SIGAP BENCANA:<br><span>Ekspedisi Relawan Nusantara</span></h1>
+          <p class="lead-text">
+            Jadilah relawan tangguh! Selesaikan 3 misi penting untuk mempelajari cara menangani bencana 
+            <strong>sebelum</strong>, <strong>saat kejadian</strong>, dan <strong>sesudah kejadian</strong>. 
+            Ajak temanmu berlomba dalam mode multiplayer — siapa paling cepat dan tepat, dialah pemenangnya!
+          </p>
+        </div>
+        <div style="text-align:center;">
+          <!-- Ilustrasi SVG Inline -->
+          <svg viewBox="0 0 320 220" width="100%" style="max-width:300px;" aria-label="Ilustrasi Relawan Bencana">
+            <rect x="10" y="10" width="300" height="200" rx="24" fill="#F0FDFA" stroke="#14B8A6" stroke-width="4"/>
+            <circle cx="245" cy="58" r="24" fill="#E9E4FC"/>
+            <path d="M235 58 L255 58 M245 48 L245 68" stroke="#8B73E6" stroke-width="5" stroke-linecap="round"/>
+            <!-- Gunung -->
+            <polygon points="40,175 125,70 210,175" fill="#8B73E6"/>
+            <polygon points="103,97 125,70 147,97 134,92 125,102 116,92" fill="#FFFFFF"/>
+            <polygon points="150,175 215,105 280,175" fill="#14B8A6"/>
+            <!-- Gelombang / Tanah -->
+            <path d="M20,175 Q90,160 160,175 T300,175 L300,198 Q290,208 275,208 L45,208 Q30,208 20,198 Z" fill="#0D6E64"/>
+            <!-- Perisai Siaga -->
+            <path d="M160,112 L192,126 C192,155 178,176 160,188 C142,176 128,155 128,126 Z" fill="#FFFFFF" stroke="#5B4690" stroke-width="4"/>
+            <path d="M148,148 L156,156 L174,138" fill="none" stroke="#14B8A6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="info-boxes">
+        <div class="info-box">
+          <h3>🎯 Tujuan Pembelajaran</h3>
+          <p>Peserta didik Paket C mampu memahami dan menerapkan langkah penanganan bencana yang tepat <strong>sebelum</strong> (mitigasi), <strong>saat kejadian</strong> (tanggap darurat), dan <strong>sesudah kejadian</strong> (rehabilitasi & rekonstruksi).</p>
+        </div>
+        <div class="info-box tosca">
+          <h3>📋 Petunjuk & Aturan Lomba</h3>
+          <ul>
+            <li>Terdapat <strong>3 misi</strong> dengan total <strong>9 soal</strong> akurat.</li>
+            <li>Waktu pengerjaan: <strong>20 detik per soal</strong>.</li>
+            <li>Menjawab <strong>benar & cepat</strong> mendapat skor lebih tinggi (skor maks <strong>100</strong> per pemain).</li>
+            <li>Latihan ulang <strong>tidak menambah skor</strong> akhir.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Setup Pemain / Mode Multiplayer -->
+      <div class="player-setup-box">
+        <h3 style="color:var(--lav-dark); margin-bottom:6px;">👥 Pilih Mode Permainan & Data Peserta</h3>
+        <p style="font-size:13px; color:var(--text-muted);">Bermain sendiri atau berlomba hingga 4 orang secara bergiliran dalam satu perangkat.</p>
+        
+        <div class="mode-selector">
+          <button class="mode-btn selected" id="mode-1" onclick="setPlayerCount(1)">👤 Solo (1 Pemain)</button>
+          <button class="mode-btn" id="mode-2" onclick="setPlayerCount(2)">👥 Duel (2 Pemain)</button>
+          <button class="mode-btn" id="mode-3" onclick="setPlayerCount(3)">👨‍👩‍👦 Trio (3 Pemain)</button>
+          <button class="mode-btn" id="mode-4" onclick="setPlayerCount(4)">🏆 Kompetisi (4 Pemain)</button>
+        </div>
+
+        <div class="input-group" style="max-width:340px; margin-bottom:14px;">
+          <label for="input-pkbm">Asal PKBM (Opsional)</label>
+          <input type="text" id="input-pkbm" placeholder="Contoh: PKBM AL MUSTAWA" value="PKBM AL MUSTAWA">
+        </div>
+
+        <div class="players-inputs" id="players-inputs">
+          <!-- Diisi lewat JS -->
+        </div>
+
+        <button class="btn btn-primary btn-block" onclick="startGame()">🚀 Mulai Ekspedisi Relawan</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LAYAR 2: MENU MISI -->
+  <section id="screen-menu" class="screen">
+    <div class="leaderboard-bar" id="lb-menu"></div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h2 style="color:var(--lav-dark);">🗺️ Peta Misi Sigap Bencana</h2>
+          <p style="font-size:14px; color:var(--text-muted);">Selesaikan semua 3 misi untuk membuka hasil akhir & piagam penghargaan.</p>
+        </div>
+        <button class="btn btn-outline" style="padding:8px 16px; font-size:13px;" onclick="showScreen('screen-home')">⬅ Kembali ke Pembuka</button>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span>Progres Ekspedisi</span>
+          <span id="mission-progress-text">0 / 3 Misi Selesai</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="mission-progress-bar" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div class="mission-grid" id="mission-cards">
+        <!-- Diisi lewat JS -->
+      </div>
+
+      <div style="margin-top:20px; text-align:center;" id="finish-btn-container"></div>
+    </div>
+  </section>
+
+  <!-- LAYAR 3: AREA SOAL -->
+  <section id="screen-quiz" class="screen">
+    <div class="leaderboard-bar" id="lb-quiz"></div>
+
+    <div class="card">
+      <div class="quiz-header">
+        <div>
+          <span class="badge-pill" id="quiz-mission-badge" style="margin-bottom:4px;">Misi 1</span>
+          <div class="turn-banner" id="quiz-turn-banner">Giliran: Pemain 1</div>
+        </div>
+        <div class="timer-box" id="timer-box">
+          <span style="font-size:18px;">⏱️</span>
+          <div class="timer-bar-wrap"><div class="timer-bar" id="timer-bar"></div></div>
+          <div class="timer-num" id="timer-num">20</div>
+        </div>
+      </div>
+
+      <div style="font-size:13px; color:var(--text-muted); font-weight:700; margin-bottom:6px;" id="quiz-counter">Soal 1 dari 3</div>
+      <div class="question-text" id="question-text">Pertanyaan akan muncul di sini...</div>
+
+      <div id="answer-area"></div>
+
+      <div class="feedback-box" id="feedback-box">
+        <div class="feedback-title" id="feedback-title"></div>
+        <div id="feedback-desc" style="font-size:14px;"></div>
+        <div style="margin-top:12px;">
+          <button class="btn btn-tosca" id="btn-next-step" onclick="nextStep()">Lanjut ➡</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LAYAR 4: HASIL AKHIR & PIAGAM -->
+  <section id="screen-result" class="screen">
+    <div class="card no-print">
+      <div style="text-align:center;">
+        <span class="badge-pill">🎉 Ekspedisi Selesai!</span>
+        <h2 style="color:var(--lav-dark); font-size:28px; margin-bottom:6px;">Hasil Akhir & Papan Peringkat</h2>
+        <p style="color:var(--text-muted); font-size:14px;">Berikut perolehan skor akhir berdasarkan ketepatan dan kecepatan menjawab (maksimal 100).</p>
+      </div>
+
+      <div class="podium-grid" id="podium-grid"></div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:18px;">
+        <button class="btn btn-primary" onclick="printCertificate()">🖨️ Cetak / Simpan Piagam (PDF)</button>
+        <button class="btn btn-tosca" onclick="copyReport()">📋 Salin Laporan Hasil</button>
+        <button class="btn btn-outline" onclick="showScreen('screen-menu')">🗺️ Kembali ke Menu Misi</button>
+        <button class="btn btn-outline" onclick="confirmReset()">🔄 Main Ulang (Reset Sesi)</button>
+      </div>
+    </div>
+
+    <!-- PIAGAM PENGHARGAAN -->
+    <div class="certificate-area" id="certificate-area">
+      <div class="cert-inner">
+        <div style="font-size:12px; font-weight:800; color:var(--lav-dark); letter-spacing:1.5px; margin-bottom:6px;">
+          PROGRAM PAKET C • MATA PELAJARAN GEOGRAFI
+        </div>
+        <div class="cert-title">PIAGAM PENGHARGAAN</div>
+        <div class="cert-subtitle">SIGAP BENCANA: EKSPEDISI RELAWAN NUSANTARA</div>
+        <p style="font-size:14px; color:var(--text-muted); margin-top:10px;">Diberikan dengan bangga kepada:</p>
+        <div class="cert-name" id="cert-winner-name">Relawan Terbaik</div>
+        <p style="font-size:14px; color:var(--text-dark); max-width:560px; margin:8px auto;" id="cert-desc">
+          Telah berhasil menyelesaikan seluruh misi pembelajaran Geografi materi Bencana Alam 
+          (sebelum, saat kejadian, dan sesudah kejadian) dengan skor tertinggi <strong>0 / 100</strong>.
+        </p>
+        <div class="cert-footer">
+          <div>
+            <div>Asal Satuan Pendidikan:</div>
+            <strong id="cert-pkbm" style="color:var(--lav-dark);">PKBM AL MUSTAWA</strong>
+          </div>
+          <div>
+            <div>Tanggal Pelaksanaan:</div>
+            <strong id="cert-date" style="color:var(--lav-dark);">-</strong>
+          </div>
+          <div>
+            <div>Tutor Pembuat Game:</div>
+            <strong style="color:var(--lav-dark);">TRIANGGIT SEWANDA W.H</strong>
+            <div style="font-size:11px;">PKBM AL MUSTAWA</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div id="toast">Pesan</div>
+
+<script>
+  // =========================================================================
+  // DATA SOAL (3 MISI BERBEDA, TOTAL 9 SOAL AKURAT)
+  // =========================================================================
+  const MISSIONS = [
+    {
+      id: 0,
+      title: "Misi 1: Siaga Sebelum Bencana (Pra-Bencana)",
+      type: "mcq",
+      badge: "Pilihan Ganda • Pra-Bencana",
+      desc: "Uji kesiapsiagaanmu sebelum bencana gempa bumi, banjir, dan gunung meletus terjadi.",
+      questions: [
+        {
+          q: "Langkah mitigasi struktural paling tepat untuk mengurangi risiko kerusakan akibat gempa bumi di rumah adalah...",
+          options: [
+            "Menyimpan barang pecah belah di rak paling atas",
+            "Membangun rumah dengan struktur tahan gempa dan mengikat perabot tinggi ke dinding",
+            "Menutup semua pintu dan jendela dengan rapat setiap malam",
+            "Menumpuk barang berat di dekat pintu keluar"
+          ],
+          correct: 1,
+          explain: "Struktur bangunan tahan gempa dan pengikatan perabot berat mencegah keruntuhan serta jatuhnya benda saat guncangan terjadi."
+        },
+        {
+          q: "Isi utama 'Tas Siaga Bencana' yang wajib disiapkan keluarga sebelum bencana banjir atau gempa antara lain...",
+          options: [
+            "Televisi portabel, baju pesta, dan perhiasan emas",
+            "Alat masak besar, sofa lipat, dan tanaman hias",
+            "Air minum, makanan tahan lama, obat/P3K, senter, peluit, dan dokumen penting",
+            "Sepatu hak tinggi, album foto berat, dan mainan elektronik"
+          ],
+          correct: 2,
+          explain: "Tas Siaga Bencana harus berisi kebutuhan dasar bertahan hidup 3x24 jam (air, makanan, obat), alat komunikasi/senter, serta dokumen penting kedap air."
+        },
+        {
+          q: "Ketika status gunung berapi dinaikkan dari Waspada (Level II) menjadi Siaga (Level III), tindakan terbaik warga di zona bahaya adalah...",
+          options: [
+            "Mendekati kawah untuk mengambil foto aktivitas vulkanik",
+            "Tetap beraktivitas di ladang tanpa mengikuti informasi resmi",
+            "Menyiapkan masker, tas siaga, dan mengikuti arahan jalur evakuasi dari PVMBG/BPBD",
+            "Mematikan seluruh alat komunikasi agar tidak panik"
+          ],
+          correct: 2,
+          explain: "Pada status Siaga (Level III), aktivitas gunung meningkat nyata menuju erupsi. Warga harus siap masker (antisipasi abu vulkanik) dan siaga evakuasi resmi."
+        }
+      ]
+    },
+    {
+      id: 1,
+      title: "Misi 2: Aksi Saat Kejadian (Tanggap Darurat)",
+      type: "classify",
+      badge: "Klasifikasi • Saat Kejadian",
+      desc: "Tentukan dengan cepat apakah tindakan berikut TEPAT atau TIDAK TEPAT dilakukan saat bencana berlangsung.",
+      questions: [
+        {
+          q: "Tindakan saat gempa bumi terjadi di dalam gedung bertingkat: \"Segera berlari masuk ke dalam lift agar lebih cepat sampai di lantai dasar.\"",
+          correct: "tidak",
+          explain: "TIDAK TEPAT! Saat gempa, listrik bisa padam dan lift dapat macet atau jatuh. Lindungi kepala (Drop, Cover, Hold On) lalu gunakan tangga darurat setelah guncangan reda."
+        },
+        {
+          q: "Tindakan saat berada di pantai lalu merasakan gempa kuat dan air laut tiba-tiba surut: \"Segera menjauhi pantai dan lari menuju dataran tinggi tanpa menunggu sirine.\"",
+          correct: "tepat",
+          explain: "TEPAT! Gempa kuat diikuti air laut surut drastis adalah tanda alami tsunami. Segera lakukan evakuasi mandiri ke tempat tinggi (prinsip 20-20-20)."
+        },
+        {
+          q: "Tindakan saat hujan deras berkepanjangan dan terdengar suara gemuruh dari lereng bukit: \"Segera mengungsi ke tempat aman yang jauh dari lereng terjal dan alur sungai.\"",
+          correct: "tepat",
+          explain: "TEPAT! Suara gemuruh, retakan tanah, dan pohon miring merupakan tanda awal tanah longsor atau banjir bandang. Menjauh dari lereng dan sungai menyelamatkan nyawa."
+        }
+      ]
+    },
+    {
+      id: 2,
+      title: "Misi 3: Pulih Sesudah Bencana (Pasca-Bencana)",
+      type: "order",
+      badge: "Mengurutkan Langkah • Pascabencana",
+      desc: "Urutkan tahapan penanganan sesudah bencana dari yang paling prioritas (1) hingga tahap akhir (3).",
+      questions: [
+        {
+          q: "Urutkan langkah prioritas sesaat setelah gempa bumi besar berhenti:",
+          items: [
+            "Melakukan rekonstruksi/membangun ulang gedung permanen yang rusak",
+            "Memeriksa kondisi diri, keluarga, serta mengevakuasi korban luka melalui jalur aman",
+            "Mendata kerusakan bangunan dan melaporkan kondisi ke posko darurat"
+          ],
+          // Indeks urutan benar berdasarkan items awal: 1 -> 2 -> 0
+          correctOrder: [1, 2, 0],
+          explain: "Urutan benar: (1) Keselamatan jiwa & evakuasi korban, (2) Pendataan & pelaporan ke posko, (3) Rekonstruksi jangka panjang."
+        },
+        {
+          q: "Urutkan tahapan pemulihan wilayah pascabencana banjir:",
+          items: [
+            "Rehabilitasi sarana umum dan layanan kesehatan/psikososial",
+            "Memastikan aliran listrik mati aman dan membersihkan lumpur/sampah di rumah",
+            "Evaluasi tata ruang dan pembuatan drainase baru agar banjir tidak terulang"
+          ],
+          correctOrder: [1, 0, 2],
+          explain: "Urutan benar: (1) Keamanan listrik & pembersihan lingkungan, (2) Rehabilitasi sarana umum & kesehatan, (3) Evaluasi tata ruang & mitigasi jangka panjang."
+        },
+        {
+          q: "Urutkan tahapan manajemen pascabencana menurut ilmu Geografi:",
+          items: [
+            "Rekonstruksi (membangun kembali infrastruktur lebih baik / build back better)",
+            "Tanggap Darurat Lanjutan (pemenuhan pangan, air bersih, dan hunian sementara)",
+            "Rehabilitasi (perbaikan fungsi layanan dasar masyarakat)"
+          ],
+          correctOrder: [1, 2, 0],
+          explain: "Urutan benar: (1) Tanggap darurat lanjutan, (2) Rehabilitasi fungsi sosial/layanan dasar, (3) Rekonstruksi infrastruktur agar lebih tangguh."
+        }
+      ]
+    }
+  ];
+
+  // =========================================================================
+  // STATE APLIKASI
+  // =========================================================================
+  let playerCount = 1;
+  let players = [];
+  let pkbmName = "PKBM AL MUSTAWA";
+  let completedMissions = [false, false, false];
+  let isPracticeMode = false;
+
+  // State Kuis Aktif
+  let currentMissionIdx = 0;
+  let currentQIdx = 0;
+  let currentPlayerTurn = 0;
+  let timerInterval = null;
+  let timeLeft = 20;
+  let questionAnswered = false;
+  let currentOrderIndices = [];
+
+  // Audio Context
+  let audioCtx = null;
+  let isMuted = false;
+
+  // Konstanta skor: 9 soal, maks 100 poin per pemain
+  // Tiap soal bernilai maks 100 / 9 ≈ 11.11 poin (diakumulasi & dibulatkan maks 100)
+  const MAX_POINTS_PER_Q = 100 / 9;
+
+  // =========================================================================
+  // INISIALISASI
+  // =========================================================================
+  window.onload = function() {
+    setPlayerCount(1);
+    const today = new Date();
+    document.getElementById('cert-date').textContent = today.toLocaleDateString('id-ID', {
+      day: 'numeric', month: 'long', year: 'numeric'
+    });
+  };
+
+  function setPlayerCount(count) {
+    playerCount = count;
+    for (let i = 1; i <= 4; i++) {
+      document.getElementById(`mode-${i}`).classList.toggle('selected', i === count);
+    }
+    const container = document.getElementById('players-inputs');
+    container.innerHTML = '';
+    for (let i = 1; i <= count; i++) {
+      const div = document.createElement('div');
+      div.className = 'input-group';
+      div.innerHTML = `
+        <label for="player-name-${i}">Nama Panggilan Pemain ${i} (Opsional)</label>
+        <input type="text" id="player-name-${i}" placeholder="Relawan ${i}" value="Relawan ${i}">
+      `;
+      container.appendChild(div);
+    }
+    playSound('click');
+  }
+
+  function startGame() {
+    pkbmName = document.getElementById('input-pkbm').value.trim() || "PKBM AL MUSTAWA";
+    players = [];
+    for (let i = 1; i <= playerCount; i++) {
+      const nameVal = document.getElementById(`player-name-${i}`).value.trim() || `Relawan ${i}`;
+      players.push({
+        id: i - 1,
+        name: nameVal,
+        rawScore: 0,
+        score: 0
+      });
+    }
+    completedMissions = [false, false, false];
+    playSound('click');
+    renderMissionMenu();
+    showScreen('screen-menu');
+  }
+
+  function showScreen(id) {
+    clearInterval(timerInterval);
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // =========================================================================
+  // LEADERBOARD REAL-TIME
+  // =========================================================================
+  function renderLeaderboards() {
+    const html = players.map((p, idx) => {
+      const activeClass = (document.getElementById('screen-quiz').classList.contains('active') && idx === currentPlayerTurn)
+        ? 'active-turn' : '';
+      return `
+        <div class="lb-chip ${activeClass}">
+          <span class="lb-name">🏅 ${escapeHtml(p.name)}</span>
+          <span class="lb-score">${p.score}</span>
+        </div>
+      `;
+    }).join('');
+    document.getElementById('lb-menu').innerHTML = html;
+    document.getElementById('lb-quiz').innerHTML = html;
+  }
+
+  // =========================================================================
+  // MENU MISI
+  // =========================================================================
+  function renderMissionMenu() {
+    renderLeaderboards();
+    const doneCount = completedMissions.filter(Boolean).length;
+    document.getElementById('mission-progress-text').textContent = `${doneCount} / 3 Misi Selesai`;
+    document.getElementById('mission-progress-bar').style.width = `${(doneCount / 3) * 100}%`;
+
+    const grid = document.getElementById('mission-cards');
+    grid.innerHTML = MISSIONS.map((m, idx) => {
+      const isDone = completedMissions[idx];
+      return `
+        <div class="mission-card ${isDone ? 'done' : ''}">
+          <div>
+            <span class="mission-tag">${isDone ? '✅ Selesai (Latihan Ulang)' : m.badge}</span>
+            <h3>${m.title}</h3>
+            <p>${m.desc}</p>
+          </div>
+          <button class="btn ${isDone ? 'btn-outline' : 'btn-tosca'} btn-block" onclick="startMission(${idx})">
+            ${isDone ? '🔁 Latihan Ulang (Skor Tetap)' : '▶ Mulai Misi'}
+          </button>
+        </div>
+      `;
+    }).join('');
+
+    const finishContainer = document.getElementById('finish-btn-container');
+    if (doneCount === 3) {
+      finishContainer.innerHTML = `
+        <button class="btn btn-primary" onclick="showResults()">🏆 Lihat Hasil Akhir & Piagam Penghargaan</button>
+      `;
+    } else {
+      finishContainer.innerHTML = `
+        <p style="font-size:13px; color:var(--text-muted);">Selesaikan seluruh 3 misi untuk melihat hasil akhir dan mencetak piagam.</p>
+      `;
+    }
+  }
+
+  function startMission(missionIdx) {
+    currentMissionIdx = missionIdx;
+    currentQIdx = 0;
+    currentPlayerTurn = 0;
+    isPracticeMode = completedMissions[missionIdx];
+    playSound('click');
+    showScreen('screen-quiz');
+    loadQuestion();
+  }
+
+  // =========================================================================
+  // LOGIKA SOAL & TIMER 20 DETIK
+  // =========================================================================
+  function loadQuestion() {
+    clearInterval(timerInterval);
+    questionAnswered = false;
+    timeLeft = 20;
+
+    const mission = MISSIONS[currentMissionIdx];
+    const qData = mission.questions[currentQIdx];
+
+    document.getElementById('quiz-mission-badge').textContent = 
+      `${mission.title}${isPracticeMode ? ' (Latihan Ulang)' : ''}`;
+    document.getElementById('quiz-counter').textContent = `Soal ${currentQIdx + 1} dari ${mission.questions.length}`;
+    document.getElementById('quiz-turn-banner').textContent = 
+      `Giliran: ${players[currentPlayerTurn].name} (${currentPlayerTurn + 1}/${players.length})`;
+    document.getElementById('question-text').textContent = qData.q;
+
+    const fb = document.getElementById('feedback-box');
+    fb.className = 'feedback-box';
+
+    renderLeaderboards();
+    renderAnswerArea(mission.type, qData);
+    startTimer();
+  }
+
+  function renderAnswerArea(type, qData) {
+    const area = document.getElementById('answer-area');
+    if (type === 'mcq') {
+      const letters = ['A', 'B', 'C', 'D'];
+      area.innerHTML = `<div class="options-list">` +
+        qData.options.map((opt, idx) => `
+          <button class="option-btn" id="opt-${idx}" onclick="submitMCQ(${idx})">
+            <span class="opt-letter">${letters[idx]}</span>
+            <span>${opt}</span>
+          </button>
+        `).join('') + `</div>`;
+    } else if (type === 'classify') {
+      area.innerHTML = `
+        <div class="classify-grid">
+          <button class="classify-btn tepat" id="btn-tepat" onclick="submitClassify('tepat')">
+            <span style="font-size:32px;">✅</span>
+            <span>TINDAKAN TEPAT</span>
+          </button>
+          <button class="classify-btn tidak" id="btn-tidak" onclick="submitClassify('tidak')">
+            <span style="font-size:32px;">❌</span>
+            <span>TIDAK TEPAT</span>
+          </button>
+        </div>
+      `;
+    } else if (type === 'order') {
+      currentOrderIndices = [0, 1, 2];
+      renderOrderItems(qData.items);
+    }
+  }
+
+  function renderOrderItems(items) {
+    const area = document.getElementById('answer-area');
+    let html = currentOrderIndices.map((itemIdx, pos) => `
+      <div class="order-item">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="order-num">${pos + 1}</span>
+          <span>${items[itemIdx]}</span>
+        </div>
+        <div class="order-controls">
+          <button class="arrow-btn" onclick="moveOrder(${pos}, -1)" ${pos === 0 || questionAnswered ? 'disabled' : ''}>▲</button>
+          <button class="arrow-btn" onclick="moveOrder(${pos}, 1)" ${pos === currentOrderIndices.length - 1 || questionAnswered ? 'disabled' : ''}>▼</button>
+        </div>
+      </div>
+    `).join('');
+    if (!questionAnswered) {
+      html += `<button class="btn btn-primary btn-block" style="margin-top:10px;" onclick="submitOrder()">✔ Kirim Urutan Jawaban</button>`;
+    }
+    area.innerHTML = html;
+  }
+
+  function moveOrder(pos, dir) {
+    if (questionAnswered) return;
+    const newPos = pos + dir;
+    if (newPos < 0 || newPos >= currentOrderIndices.length) return;
+    const temp = currentOrderIndices[pos];
+    currentOrderIndices[pos] = currentOrderIndices[newPos];
+    currentOrderIndices[newPos] = temp;
+    playSound('click');
+    const qData = MISSIONS[currentMissionIdx].questions[currentQIdx];
+    renderOrderItems(qData.items);
+  }
+
+  function startTimer() {
+    updateTimerUI();
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      updateTimerUI();
+      if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        if (!questionAnswered) {
+          handleAnswer(false, true);
+        }
+      }
+    }, 1000);
+  }
+
+  function updateTimerUI() {
+    const numEl = document.getElementById('timer-num');
+    const barEl = document.getElementById('timer-bar');
+    const boxEl = document.getElementById('timer-box');
+    numEl.textContent = timeLeft;
+    barEl.style.width = `${(timeLeft / 20) * 100}%`;
+    boxEl.classList.toggle('urgent', timeLeft <= 5);
+  }
+
+  function submitMCQ(choiceIdx) {
+    if (questionAnswered) return;
+    const qData = MISSIONS[currentMissionIdx].questions[currentQIdx];
+    const isCorrect = choiceIdx === qData.correct;
+    document.querySelectorAll('.option-btn').forEach((btn, idx) => {
+      btn.disabled = true;
+      if (idx === qData.correct) btn.classList.add('correct');
+      else if (idx === choiceIdx) btn.classList.add('wrong');
+    });
+    handleAnswer(isCorrect, false);
+  }
+
+  function submitClassify(choice) {
+    if (questionAnswered) return;
+    const qData = MISSIONS[currentMissionIdx].questions[currentQIdx];
+    const isCorrect = choice === qData.correct;
+    document.getElementById('btn-tepat').disabled = true;
+    document.getElementById('btn-tidak').disabled = true;
+    handleAnswer(isCorrect, false);
+  }
+
+  function submitOrder() {
+    if (questionAnswered) return;
+    const qData = MISSIONS[currentMissionIdx].questions[currentQIdx];
+    const isCorrect = currentOrderIndices.every((val, idx) => val === qData.correctOrder[idx]);
+    handleAnswer(isCorrect, false);
+    renderOrderItems(qData.items);
+  }
+
+  function handleAnswer(isCorrect, isTimeout) {
+    questionAnswered = true;
+    clearInterval(timerInterval);
+    const qData = MISSIONS[currentMissionIdx].questions[currentQIdx];
+    const fb = document.getElementById('feedback-box');
+    const fbTitle = document.getElementById('feedback-title');
+    const fbDesc = document.getElementById('feedback-desc');
+
+    let gained = 0;
+    if (isCorrect && !isPracticeMode) {
+      // Skor berbasis kecepatan: 60% dasar + 40% bonus kecepatan waktu tersisa
+      const speedRatio = Math.max(0, timeLeft / 20);
+      gained = MAX_POINTS_PER_Q * (0.6 + 0.4 * speedRatio);
+      players[currentPlayerTurn].rawScore += gained;
+      players[currentPlayerTurn].score = Math.min(100, Math.round(players[currentPlayerTurn].rawScore));
+    }
+
+    if (isCorrect) {
+      playSound('correct');
+      fb.className = 'feedback-box show correct';
+      fbTitle.textContent = isPracticeMode
+        ? '✅ Benar! (Latihan ulang tidak menambah skor)'
+        : `✅ Benar! (+${gained.toFixed(1)} poin kecepatan untuk ${players[currentPlayerTurn].name})`;
+    } else {
+      playSound('wrong');
+      fb.className = 'feedback-box show wrong';
+      fbTitle.textContent = isTimeout ? '⏰ Waktu 20 Detik Habis!' : '❌ Kurang Tepat!';
+    }
+    fbDesc.textContent = qData.explain;
+
+    renderLeaderboards();
+
+    // Label tombol lanjut
+    const isLastPlayer = currentPlayerTurn === players.length - 1;
+    const isLastQuestion = currentQIdx === MISSIONS[currentMissionIdx].questions.length - 1;
+    const btnNext = document.getElementById('btn-next-step');
+    if (!isLastPlayer) {
+      btnNext.textContent = `Giliran Berikutnya: ${players[currentPlayerTurn + 1].name} ➡`;
+    } else if (!isLastQuestion) {
+      btnNext.textContent = 'Soal Berikutnya ➡';
+    } else {
+      btnNext.textContent = 'Selesaikan Misi ✅';
+    }
+  }
+
+  function nextStep() {
+    playSound('click');
+    const mission = MISSIONS[currentMissionIdx];
+    if (currentPlayerTurn < players.length - 1) {
+      currentPlayerTurn++;
+      loadQuestion();
+    } else if (currentQIdx < mission.questions.length - 1) {
+      currentPlayerTurn = 0;
+      currentQIdx++;
+      loadQuestion();
+    } else {
+      completedMissions[currentMissionIdx] = true;
+      renderMissionMenu();
+      showScreen('screen-menu');
+      if (completedMissions.every(Boolean)) {
+        showToast('Semua misi selesai! Klik Lihat Hasil Akhir & Piagam.');
+      }
+    }
+  }
+
+  // =========================================================================
+  // HASIL AKHIR, KONFETI, PIAGAM & SALIN LAPORAN
+  // =========================================================================
+  function showResults() {
+    playSound('win');
+    launchConfetti();
+
+    const sorted = [...players].sort((a, b) => b.score - a.score);
+    const podium = document.getElementById('podium-grid');
+    podium.innerHTML = sorted.map((p, idx) => `
+      <div class="podium-card ${idx === 0 ? 'winner' : ''}">
+        <div style="font-size:28px;">${idx === 0 ? '🏆' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : '🎖️'}</div>
+        <div style="font-size:12px; font-weight:800; color:var(--tosca-dark);">Peringkat ${idx + 1}</div>
+        <div style="font-size:18px; font-weight:900; color:var(--lav-dark); margin:4px 0;">${escapeHtml(p.name)}</div>
+        <div style="font-size:24px; font-weight:900; color:var(--tosca-dark);">${p.score} <span style="font-size:13px; color:var(--text-muted);">/ 100</span></div>
+      </div>
+    `).join('');
+
+    const winner = sorted[0];
+    document.getElementById('cert-winner-name').textContent = winner.name;
+    document.getElementById('cert-pkbm').textContent = pkbmName;
+    document.getElementById('cert-desc').innerHTML = 
+      `Telah berhasil menyelesaikan seluruh misi pembelajaran Geografi Paket C materi <strong>Bencana Alam</strong> ` +
+      `(sebelum, saat kejadian, dan sesudah kejadian) dengan perolehan skor akhir <strong>${winner.score} / 100</strong>.`;
+
+    showScreen('screen-result');
+  }
+
+  function printCertificate() {
+    window.print();
+  }
+
+  function copyReport() {
+    const sorted = [...players].sort((a, b) => b.score - a.score);
+    const lines = [
+      '=== LAPORAN HASIL GAME EDUKASI ===',
+      'Judul: SIGAP BENCANA - Ekspedisi Relawan Nusantara',
+      'Program: Paket C | Mapel: Geografi | Materi: Bencana Alam',
+      `Asal PKBM: ${pkbmName}`,
+      'Tutor Pembuat: TRIANGGIT SEWANDA W.H (PKBM AL MUSTAWA)',
+      '--- Peringkat Peserta ---',
+      ...sorted.map((p, i) => `${i + 1}. ${p.name} — Skor: ${p.score}/100`),
+      '================================='
+    ];
+    const text = lines.join('\n');
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('✅ Laporan hasil belajar berhasil disalin!');
+  }
+
+  function confirmReset() {
+    clearInterval(timerInterval);
+    completedMissions = [false, false, false];
+    players.forEach(p => { p.rawScore = 0; p.score = 0; });
+    showScreen('screen-home');
+    showToast('Sesi permainan telah direset.');
+  }
+
+  // =========================================================================
+  // AUDIO SINTETIS (WEB AUDIO API)
+  // =========================================================================
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }
+
+  function toggleMute() {
+    isMuted = !isMuted;
+    document.getElementById('btn-mute').textContent = isMuted ? '🔇 Suara: OFF' : '🔊 Suara: ON';
+  }
+
+  function playSound(type) {
+    if (isMuted) return;
+    ensureAudio();
+    if (!audioCtx) return;
+
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    if (type === 'click') {
+      osc.frequency.setValueAtTime(520, now);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      osc.start(now); osc.stop(now + 0.08);
+    } else if (type === 'correct') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.setValueAtTime(659.25, now + 0.09);
+      osc.frequency.setValueAtTime(783.99, now + 0.18);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+      osc.start(now); osc.stop(now + 0.35);
+    } else if (type === 'wrong') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.setValueAtTime(160, now + 0.12);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      osc.start(now); osc.stop(now + 0.28);
+    } else if (type === 'win') {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, i) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = 'triangle';
+        o.connect(g); g.connect(audioCtx.destination);
+        o.frequency.setValueAtTime(freq, now + i * 0.12);
+        g.gain.setValueAtTime(0.12, now + i * 0.12);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.35);
+        o.start(now + i * 0.12); o.stop(now + i * 0.12 + 0.35);
+      });
+    }
+  }
+
+  // =========================================================================
+  // KONFETI RINGAN (CANVAS JS MURNI)
+  // =========================================================================
+  function launchConfetti() {
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const colors = ['#8B73E6', '#14B8A6', '#F59E0B', '#EC4899', '#5B4690'];
+    const particles = Array.from({ length: 80 }, () => ({
+      x: Math.random() * canvas.width,
+      y: -10 - Math.random() * 100,
+      r: 5 + Math.random() * 6,
+      dx: -2 + Math.random() * 4,
+      dy: 3 + Math.random() * 4,
+      color: colors[Math.floor(Math.random() * colors.length)]
+    }));
+
+    let frame = 0;
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        p.x += p.dx;
+        p.y += p.dy;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, p.r, p.r * 0.6);
+      });
+      frame++;
+      if (frame < 160) {
+        requestAnimationFrame(animate);
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+    animate();
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, m => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[m]));
+  }
+</script>
+</body>
+</html>
